@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+const HTTP_SERVER = process.env.NEXT_PUBLIC_HTTP_SERVER;
+
 export default function Labs() {
   return (
     <div id="wd-labs">
@@ -21,7 +23,7 @@ export default function Labs() {
           <Link href="/labs/lab4" id="wd-lab4-link">Lab 4: Client State</Link>
         </li>
         <li>
-          <Link href="/labs/lab5" id="wd-lab5-link">Lab 5</Link>
+          <Link href="/labs/lab5" id="wd-lab5-link">Lab 5: RESTful Web APIs</Link>
         </li>
         <li>
           <Link href="/" id="wd-kambaz-link">Kambaz</Link>
@@ -36,6 +38,23 @@ export default function Labs() {
       >
         GitHub repository
       </a>
+      <ul className="mt-2">
+        <li>
+          <a
+            href="https://github.com/schiermeierm/webdev-server"
+            id="wd-server-github"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Node server GitHub repository
+          </a>
+        </li>
+        <li>
+          <a href={HTTP_SERVER} id="wd-server-root" target="_blank" rel="noreferrer">
+            Node server (deployed): {HTTP_SERVER}
+          </a>
+        </li>
+      </ul>
     </div>
   );
 }

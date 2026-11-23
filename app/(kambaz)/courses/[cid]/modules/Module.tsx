@@ -2,6 +2,7 @@ import { BsGripVertical } from "react-icons/bs";
 import ModuleControlButtons from "./ModuleControlButtons";
 import Lesson from "./Lesson";
 import { useModulesStore, type CourseModule } from "../../../store/modulesStore";
+import * as client from "../../client";
 
 export default function Module({ module }: { module: CourseModule }) {
   const updateModule = useModulesStore((state) => state.updateModule);
@@ -17,7 +18,9 @@ export default function Module({ module }: { module: CourseModule }) {
               onChange={(e) => updateModule({ ...module, name: e.target.value })}
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
-                  updateModule({ ...module, editing: false });
+                  client
+                    .updateModule({ ...module, editing: false })
+                    .then((saved) => updateModule({ ...saved, editing: false }));
                 }
               }}
               autoFocus

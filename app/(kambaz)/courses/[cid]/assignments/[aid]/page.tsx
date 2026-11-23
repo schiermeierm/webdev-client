@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import "@/app/labs/lab2/tailwind/utilities.css";
 import {
@@ -9,6 +9,7 @@ import {
   type Assignment,
 } from "../../../../store/assignmentsStore";
 import { useAccountContext } from "../../../../account/AccountContext";
+import * as client from "../../../client";
 
 const input = "w-full font-sans rounded border border-neutral-300 px-3 py-2 text-sm";
 const label = "text-sm md:pt-2 md:text-right";
@@ -20,23 +21,37 @@ export default function AssignmentEditor() {
   const assignmentId = String(aid);
   const router = useRouter();
   const isNew = assignmentId === "new";
-  const findAssignment = useAssignmentsStore((state) => state.findAssignment);
+  const cached = useAssignmentsStore((state) =>
+    state.assignments.find((a) => a._id === assignmentId),
+  );
+  const setAssignments = useAssignmentsStore((state) => state.setAssignments);
   const addAssignment = useAssignmentsStore((state) => state.addAssignment);
   const updateAssignment = useAssignmentsStore((state) => state.updateAssignment);
   const { currentUser } = useAccountContext();
   const canEdit = currentUser?.role !== "STUDENT";
-  // Local draft: edits only reach the store when Save is clicked.
+  // Local draft: edits only reach the server when Save is clicked.
   const [assignment, setAssignment] = useState<Assignment>(() =>
-    isNew
-      ? { ...emptyAssignment, course: courseId }
-      : (findAssignment(assignmentId) ?? { ...emptyAssignment, course: courseId }),
+    isNew ? { ...emptyAssignment, course: courseId } : (cached ?? { ...emptyAssignment, course: courseId }),
   );
+  // Opened directly by URL: the cache is empty, so read this course's assignments from the server.
+  const needsFetch = !isNew && !cached;
+  useEffect(() => {
+    if (!needsFetch) return;
+    client
+      .findAssignmentsForCourse(courseId)
+      .then((assignments) => {
+        setAssignments(assignments);
+        const found = assignments.find((a) => a._id === assignmentId);
+        if (found) setAssignment(found);
+      })
+      .catch(() => {});
+  }, [needsFetch, courseId, assignmentId, setAssignments]);
   const backToList = () => router.push(`/courses/${courseId}/assignments`);
-  const save = () => {
+  const save = async () => {
     if (isNew) {
-      addAssignment({ ...assignment, course: courseId });
+      addAssignment(await client.createAssignmentForCourse(courseId, assignment));
     } else {
-      updateAssignment(assignment);
+      updateAssignment(await client.updateAssignment(assignment));
     }
     backToList();
   };

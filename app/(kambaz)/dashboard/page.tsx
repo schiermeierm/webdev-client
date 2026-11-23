@@ -1,9 +1,10 @@
 "use client";
 
 import "@/app/labs/lab2/tailwind/utilities.css";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import CourseCard from "./CourseCard";
-import { isEnrolled, useEnrollmentsStore } from "../store/enrollmentsStore";
+import { useEnrollmentsStore } from "../store/enrollmentsStore";
+import * as client from "../courses/client";
 import { emptyCourse, useCoursesStore, type Course } from "../store/coursesStore";
 import { useAccountContext } from "../account/AccountContext";
 
@@ -13,14 +14,37 @@ export default function Dashboard() {
   const courses = useCoursesStore((state) => state.courses);
   const addCourse = useCoursesStore((state) => state.addCourse);
   const updateCourse = useCoursesStore((state) => state.updateCourse);
+  const setCourses = useCoursesStore((state) => state.setCourses);
+  const setEnrollments = useEnrollmentsStore((state) => state.setEnrollments);
   const [course, setCourse] = useState<Course>(emptyCourse);
   const { currentUser } = useAccountContext();
-  const enrollments = useEnrollmentsStore((state) => state.enrollments);
   const [showAllCourses, setShowAllCourses] = useState(false);
-  const visibleCourses =
-    currentUser && !showAllCourses
-      ? courses.filter((c) => isEnrolled(enrollments, currentUser._id, c._id))
-      : courses;
+  // The server filters by enrollment; signed out (or "Enrollments" on) shows every course.
+  const showMine = currentUser !== null && !showAllCourses;
+
+  const loadCourses = useCallback(async () => {
+    try {
+      setCourses(showMine ? await client.findMyCourses() : await client.fetchAllCourses());
+      if (currentUser) setEnrollments(await client.findMyEnrollments());
+    } catch {
+      setCourses([]);
+    }
+  }, [showMine, currentUser, setCourses, setEnrollments]);
+
+  useEffect(() => {
+    loadCourses();
+  }, [loadCourses]);
+
+  const onAddCourse = async () => {
+    const newCourse = await client.createCourse(course);
+    addCourse(newCourse);
+    if (currentUser) setEnrollments(await client.findMyEnrollments());
+  };
+  const onUpdateCourse = async () => {
+    const saved = await client.updateCourse(course);
+    updateCourse(saved);
+  };
+  const visibleCourses = courses;
 
   return (
     <div id="wd-dashboard">
@@ -46,7 +70,7 @@ export default function Dashboard() {
           type="button"
           className="rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700"
           id="wd-add-new-course-click"
-          onClick={() => addCourse(course)}
+          onClick={onAddCourse}
         >
           Add
         </button>
@@ -54,7 +78,7 @@ export default function Dashboard() {
           type="button"
           className="rounded bg-yellow-400 px-3 py-1.5 text-sm font-medium hover:bg-yellow-500"
           id="wd-update-course-click"
-          onClick={() => updateCourse(course)}
+          onClick={onUpdateCourse}
         >
           Update
         </button>
@@ -96,7 +120,12 @@ export default function Dashboard() {
         className="grid grid-cols-1 gap-8 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
       >
         {visibleCourses.map((c) => (
-          <CourseCard key={c._id} course={c} onEdit={() => setCourse(c)} />
+          <CourseCard
+            key={c._id}
+            course={c}
+            onEdit={() => setCourse(c)}
+            onEnrollmentChange={loadCourses}
+          />
         ))}
       </div>
     </div>

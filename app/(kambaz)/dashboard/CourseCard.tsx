@@ -2,23 +2,38 @@ import Link from "next/link";
 import Image from "next/image";
 import { useCoursesStore, type Course } from "../store/coursesStore";
 import { isEnrolled, useEnrollmentsStore } from "../store/enrollmentsStore";
+import * as client from "../courses/client";
 import { useAccountContext } from "../account/AccountContext";
 
 export default function CourseCard({
   course,
   onEdit,
+  onEnrollmentChange,
 }: {
   course: Course;
   onEdit: () => void;
+  onEnrollmentChange: () => void;
 }) {
   const deleteCourse = useCoursesStore((state) => state.deleteCourse);
   const enrollments = useEnrollmentsStore((state) => state.enrollments);
-  const enroll = useEnrollmentsStore((state) => state.enroll);
-  const unenroll = useEnrollmentsStore((state) => state.unenroll);
+  const setEnrollments = useEnrollmentsStore((state) => state.setEnrollments);
   const { currentUser } = useAccountContext();
   const enrolled = currentUser
     ? isEnrolled(enrollments, currentUser._id, course._id)
     : false;
+  const onDeleteCourse = async () => {
+    await client.deleteCourse(course._id);
+    deleteCourse(course._id);
+  };
+  const toggleEnrollment = async () => {
+    if (!currentUser) return;
+    setEnrollments(
+      enrolled
+        ? await client.unenrollFromCourse(currentUser._id, course._id)
+        : await client.enrollIntoCourse(currentUser._id, course._id),
+    );
+    onEnrollmentChange();
+  };
   return (
     <div className="wd-dashboard-course w-[300px] max-w-full overflow-hidden rounded border border-neutral-200 bg-white shadow-md">
       <Link
@@ -62,7 +77,7 @@ export default function CourseCard({
             className="ms-2 inline-flex cursor-pointer items-center justify-center rounded border border-red-600 bg-red-600 px-4 py-1.5 text-sm text-white hover:bg-red-700"
             onClick={(event) => {
               event.preventDefault();
-              deleteCourse(course._id);
+              onDeleteCourse();
             }}
           >
             Delete
@@ -75,7 +90,7 @@ export default function CourseCard({
                 className="mt-2 block cursor-pointer rounded border border-red-600 bg-red-600 px-4 py-1.5 text-sm text-white hover:bg-red-700"
                 onClick={(event) => {
                   event.preventDefault();
-                  unenroll(currentUser._id, course._id);
+                  toggleEnrollment();
                 }}
               >
                 Unenroll
@@ -87,7 +102,7 @@ export default function CourseCard({
                 className="mt-2 block cursor-pointer rounded border border-green-600 bg-green-600 px-4 py-1.5 text-sm text-white hover:bg-green-700"
                 onClick={(event) => {
                   event.preventDefault();
-                  enroll(currentUser._id, course._id);
+                  toggleEnrollment();
                 }}
               >
                 Enroll

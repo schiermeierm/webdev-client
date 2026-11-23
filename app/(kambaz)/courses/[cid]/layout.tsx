@@ -8,6 +8,7 @@ import Breadcrumb from "./Breadcrumb";
 import { useCoursesStore } from "../../store/coursesStore";
 import { isEnrolled, useEnrollmentsStore } from "../../store/enrollmentsStore";
 import { useAccountContext } from "../../account/AccountContext";
+import * as client from "../client";
 
 export default function CoursesLayout({
   children,
@@ -17,14 +18,33 @@ export default function CoursesLayout({
   const { cid } = useParams();
   const courseId = typeof cid === "string" ? cid : "";
   const courses = useCoursesStore((state) => state.courses);
+  const setCourses = useCoursesStore((state) => state.setCourses);
   const course = courses.find((c) => c._id === courseId);
   const [showCourseNav, setShowCourseNav] = useState(true);
   const router = useRouter();
   const { currentUser } = useAccountContext();
   const enrollments = useEnrollmentsStore((state) => state.enrollments);
+  const enrollmentsLoaded = useEnrollmentsStore((state) => state.loaded);
+  const setEnrollments = useEnrollmentsStore((state) => state.setEnrollments);
+  const courseMissing = !course;
+
+  // Opened directly (not from the Dashboard): fetch the course list for the breadcrumb.
+  useEffect(() => {
+    if (!courseMissing) return;
+    client.fetchAllCourses().then(setCourses).catch(() => {});
+  }, [courseMissing, setCourses]);
+  // Enrollments come from the server; load them once for the signed-in user.
+  useEffect(() => {
+    if (currentUser && !enrollmentsLoaded) {
+      client.findMyEnrollments().then(setEnrollments).catch(() => {});
+    }
+  }, [currentUser, enrollmentsLoaded, setEnrollments]);
+
   // Signed-in users may only open courses they are enrolled in.
   const blocked =
-    currentUser !== null && !isEnrolled(enrollments, currentUser._id, courseId);
+    currentUser !== null &&
+    enrollmentsLoaded &&
+    !isEnrolled(enrollments, currentUser._id, courseId);
   useEffect(() => {
     if (blocked) router.push("/dashboard");
   }, [blocked, router]);

@@ -1,32 +1,48 @@
 "use client";
 
 import "@/app/labs/lab2/tailwind/utilities.css";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { FaUserCircle } from "react-icons/fa";
 import { emptyUser, type User } from "../../../../account/AccountContext";
-import { useUsersStore } from "../../../../store/usersStore";
-import { isEnrolled, useEnrollmentsStore } from "../../../../store/enrollmentsStore";
+import * as client from "../../../client";
 
 const field = "rounded border border-neutral-300 px-2 py-1 text-sm";
 
 export default function PeopleTable() {
   const { cid } = useParams();
   const courseId = String(cid);
-  const users = useUsersStore((state) => state.users);
-  const addUser = useUsersStore((state) => state.addUser);
-  const enrollments = useEnrollmentsStore((state) => state.enrollments);
-  const enroll = useEnrollmentsStore((state) => state.enroll);
-  const unenroll = useEnrollmentsStore((state) => state.unenroll);
+  const [enrolled, setEnrolled] = useState<User[]>([]);
   const [person, setPerson] = useState<User>(emptyUser);
-  const enrolled = users.filter((usr) => isEnrolled(enrollments, usr._id, courseId));
 
-  const addPerson = () => {
+  const loadPeople = useCallback(async () => {
+    try {
+      setEnrolled(await client.findUsersForCourse(courseId));
+    } catch {
+      setEnrolled([]);
+    }
+  }, [courseId]);
+  useEffect(() => {
+    const load = async () => {
+      try {
+        setEnrolled(await client.findUsersForCourse(courseId));
+      } catch {
+        setEnrolled([]);
+      }
+    };
+    load();
+  }, [courseId]);
+
+  const addPerson = async () => {
     if (person.firstName.trim() === "" && person.lastName.trim() === "") return;
-    const user = { ...person, _id: crypto.randomUUID() };
-    addUser(user);
-    enroll(user._id, courseId);
+    const user = await client.createUser(person);
+    await client.enrollIntoCourse(user._id, courseId);
     setPerson(emptyUser);
+    loadPeople();
+  };
+  const removePerson = async (userId: string) => {
+    await client.unenrollFromCourse(userId, courseId);
+    loadPeople();
   };
 
   return (
@@ -98,7 +114,7 @@ export default function PeopleTable() {
                 <button
                   type="button"
                   className="wd-unenroll-person rounded bg-red-600 px-2 py-0.5 text-xs text-white"
-                  onClick={() => unenroll(user._id, courseId)}
+                  onClick={() => removePerson(user._id)}
                 >
                   Remove
                 </button>

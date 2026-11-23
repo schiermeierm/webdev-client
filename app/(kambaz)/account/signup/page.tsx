@@ -3,43 +3,53 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import axios from "axios";
+import * as client from "../client";
 import { emptyUser, useAccountContext } from "../AccountContext";
-import { useUsersStore } from "../../store/usersStore";
 
 const input = "mb-2 w-full rounded border border-neutral-300 px-3 py-2";
 
 export default function Signup() {
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
+  const [user, setUser] = useState({ username: "", password: "" });
+  const [error, setError] = useState("");
   const { setCurrentUser } = useAccountContext();
-  const addUser = useUsersStore((state) => state.addUser);
   const router = useRouter();
 
-  const signup = () => {
-    if (!username || !password) return;
-    const user = { ...emptyUser, _id: crypto.randomUUID(), username, password };
-    addUser(user);
-    setCurrentUser(user);
-    router.push("/account/profile");
+  const signup = async () => {
+    if (!user.username || !user.password) return;
+    try {
+      const current = await client.signup({ ...emptyUser, ...user });
+      setCurrentUser(current);
+      router.push("/account/profile");
+    } catch (e) {
+      setError(
+        axios.isAxiosError(e) ? (e.response?.data?.message ?? "Unable to sign up") : "Unable to sign up",
+      );
+    }
   };
 
   return (
     <div id="wd-signup-screen" className="max-w-sm">
       <h1 className="mb-3 text-2xl font-semibold">Sign up</h1>
+      {error && (
+        <p id="wd-signup-error" className="mb-2 rounded bg-red-100 px-3 py-2 text-sm text-red-800">
+          {error}
+        </p>
+      )}
       <input
         id="wd-username"
         placeholder="username"
         className={`wd-username ${input}`}
-        value={username}
-        onChange={(e) => setUsername(e.target.value)}
+        value={user.username}
+        onChange={(e) => setUser({ ...user, username: e.target.value })}
       />
       <input
         id="wd-password"
         placeholder="password"
         type="password"
         className={`wd-password ${input}`}
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
+        value={user.password}
+        onChange={(e) => setUser({ ...user, password: e.target.value })}
       />
       <button
         type="button"

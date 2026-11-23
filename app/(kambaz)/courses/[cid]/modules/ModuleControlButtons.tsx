@@ -2,6 +2,7 @@ import { FaPencilAlt, FaPlus, FaTrash } from "react-icons/fa";
 import { IoEllipsisVertical } from "react-icons/io5";
 import GreenCheckmark from "./GreenCheckmark";
 import { useModulesStore } from "../../../store/modulesStore";
+import * as client from "../../client";
 
 export default function ModuleControlButtons({ moduleId }: { moduleId: string }) {
   const deleteModule = useModulesStore((state) => state.deleteModule);
@@ -15,7 +16,10 @@ export default function ModuleControlButtons({ moduleId }: { moduleId: string })
       />
       <FaTrash
         className="wd-delete-module cursor-pointer text-red-600"
-        onClick={() => deleteModule(moduleId)}
+        onClick={async () => {
+          await client.deleteModule(moduleId);
+          deleteModule(moduleId);
+        }}
         title="Delete module"
       />
       <GreenCheckmark />

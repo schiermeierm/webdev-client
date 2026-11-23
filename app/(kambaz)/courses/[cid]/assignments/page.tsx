@@ -1,7 +1,7 @@
 "use client";
 
 import "@/app/labs/lab2/tailwind/utilities.css";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { FaPlus, FaSearch, FaCaretDown } from "react-icons/fa";
 import { BsGripVertical } from "react-icons/bs";
@@ -10,6 +10,7 @@ import AssignmentItem from "./AssignmentItem";
 import DeleteAssignmentDialog from "./DeleteAssignmentDialog";
 import { useAssignmentsStore } from "../../../store/assignmentsStore";
 import { useAccountContext } from "../../../account/AccountContext";
+import * as client from "../../client";
 
 export default function Assignments() {
   const { cid } = useParams();
@@ -17,6 +18,17 @@ export default function Assignments() {
   const router = useRouter();
   const allAssignments = useAssignmentsStore((state) => state.assignments);
   const deleteAssignment = useAssignmentsStore((state) => state.deleteAssignment);
+  const setAssignments = useAssignmentsStore((state) => state.setAssignments);
+  useEffect(() => {
+    const load = async () => {
+      try {
+        setAssignments(await client.findAssignmentsForCourse(courseId));
+      } catch {
+        setAssignments([]);
+      }
+    };
+    load();
+  }, [courseId, setAssignments]);
   const assignments = allAssignments.filter((assignment) => assignment.course === courseId);
   const { currentUser } = useAccountContext();
   const canEdit = currentUser?.role !== "STUDENT";
@@ -94,7 +106,8 @@ export default function Assignments() {
         <DeleteAssignmentDialog
           title={pendingDelete.title}
           onCancel={() => setPendingDeleteId(null)}
-          onConfirm={() => {
+          onConfirm={async () => {
+            await client.deleteAssignment(pendingDelete._id);
             deleteAssignment(pendingDelete._id);
             setPendingDeleteId(null);
           }}

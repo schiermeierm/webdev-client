@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAccountContext, type User } from "../AccountContext";
+import * as client from "../client";
 
 const input = "mb-2 w-full rounded border border-neutral-300 px-3 py-2";
 
@@ -19,9 +20,15 @@ export default function Profile() {
     setProfile(currentUser);
   }, [currentUser, router]);
 
-  const signout = () => {
+  const signout = async () => {
+    await client.signout();
     setCurrentUser(null);
     router.push("/account/signin");
+  };
+  const updateProfile = async () => {
+    if (!profile) return;
+    const user = await client.updateUser(profile);
+    setCurrentUser(user);
   };
 
   if (!profile) return null;
@@ -79,7 +86,7 @@ export default function Profile() {
       <button
         type="button"
         id="wd-update-profile-btn"
-        onClick={() => setCurrentUser(profile)}
+        onClick={updateProfile}
         className="mb-2 block w-full rounded bg-blue-600 px-3 py-2 text-center text-white hover:bg-blue-700"
       >
         Update
