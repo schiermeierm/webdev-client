@@ -26,6 +26,9 @@ export default function Labs() {
           <Link href="/labs/lab5" id="wd-lab5-link">Lab 5: RESTful Web APIs</Link>
         </li>
         <li>
+          <Link href="/labs/lab6" id="wd-lab6-link">Lab 6: MongoDB</Link>
+        </li>
+        <li>
           <Link href="/" id="wd-kambaz-link">Kambaz</Link>
         </li>
       </ul>
