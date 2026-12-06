@@ -10,7 +10,7 @@ import { emptyUser, useAccountContext } from "../AccountContext";
 const input = "mb-2 w-full rounded border border-neutral-300 px-3 py-2";
 
 export default function Signup() {
-  const [user, setUser] = useState({ username: "", password: "" });
+  const [user, setUser] = useState({ username: "", password: "", role: "STUDENT" });
   const [error, setError] = useState("");
   const { setCurrentUser } = useAccountContext();
   const router = useRouter();
@@ -51,6 +51,18 @@ export default function Signup() {
         value={user.password}
         onChange={(e) => setUser({ ...user, password: e.target.value })}
       />
+      <label htmlFor="wd-signup-role" className="mb-1 block text-sm">
+        I am a
+      </label>
+      <select
+        id="wd-signup-role"
+        className={`${input} bg-white`}
+        value={user.role}
+        onChange={(e) => setUser({ ...user, role: e.target.value })}
+      >
+        <option value="STUDENT">Student</option>
+        <option value="FACULTY">Faculty</option>
+      </select>
       <button
         type="button"
         id="wd-signup-btn"

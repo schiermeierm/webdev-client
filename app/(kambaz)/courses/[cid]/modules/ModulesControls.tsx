@@ -1,7 +1,11 @@
 import GreenCheckmark from "./GreenCheckmark";
 import ModuleEditor from "./ModuleEditor";
+import { useAccountContext } from "../../../account/AccountContext";
 
 export default function ModulesControls() {
+  const { currentUser } = useAccountContext();
+  // Students see the modules but cannot change them.
+  if (currentUser?.role === "STUDENT") return null;
   return (
     <div id="wd-modules-controls" className="mb-4 flex flex-wrap items-center justify-end gap-2">
       <button

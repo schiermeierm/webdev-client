@@ -18,6 +18,8 @@ export default function Dashboard() {
   const setEnrollments = useEnrollmentsStore((state) => state.setEnrollments);
   const [course, setCourse] = useState<Course>(emptyCourse);
   const { currentUser } = useAccountContext();
+  // Only faculty (and admins/TAs) create, edit, or delete courses.
+  const canEdit = !!currentUser && currentUser.role !== "STUDENT";
   const [showAllCourses, setShowAllCourses] = useState(false);
   // The server filters by enrollment; signed out (or "Enrollments" on) shows every course.
   const showMine = currentUser !== null && !showAllCourses;
@@ -64,6 +66,8 @@ export default function Dashboard() {
         )}
       </div>
       <hr className="mb-3 border-neutral-300" />
+      {canEdit && (
+      <>
       <h5 className="flex flex-wrap items-center gap-2 text-lg font-medium">
         New Course
         <button
@@ -111,10 +115,20 @@ export default function Dashboard() {
         id="wd-course-start-date"
       />
       <hr className="my-3 border-neutral-300" />
+      </>
+      )}
       <h2 id="wd-dashboard-published" className="my-2 text-2xl font-medium">
         Published Courses ({visibleCourses.length})
       </h2>
       <hr className="mb-6 border-neutral-300" />
+      {showMine && visibleCourses.length === 0 && (
+        <p id="wd-dashboard-empty" className="mb-6 text-neutral-600">
+          You are not in any courses yet.{" "}
+          {canEdit
+            ? "Add a course above, or click Enrollments to browse every course."
+            : "Click Enrollments to browse every course and enroll."}
+        </p>
+      )}
       <div
         id="wd-dashboard-courses"
         className="grid grid-cols-1 gap-8 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
@@ -123,6 +137,7 @@ export default function Dashboard() {
           <CourseCard
             key={c._id}
             course={c}
+            canEdit={canEdit}
             onEdit={() => setCourse(c)}
             onEnrollmentChange={loadCourses}
           />

@@ -7,10 +7,12 @@ import { useAccountContext } from "../account/AccountContext";
 
 export default function CourseCard({
   course,
+  canEdit,
   onEdit,
   onEnrollmentChange,
 }: {
   course: Course;
+  canEdit: boolean;
   onEdit: () => void;
   onEnrollmentChange: () => void;
 }) {
@@ -60,6 +62,8 @@ export default function CourseCard({
           >
             Go
           </button>
+          {canEdit && (
+          <>
           <button
             type="button"
             id="wd-edit-course-click"
@@ -82,6 +86,8 @@ export default function CourseCard({
           >
             Delete
           </button>
+          </>
+          )}
           {currentUser &&
             (enrolled ? (
               <button

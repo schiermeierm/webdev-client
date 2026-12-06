@@ -3,9 +3,12 @@ import ModuleControlButtons from "./ModuleControlButtons";
 import Lesson from "./Lesson";
 import { useModulesStore, type CourseModule } from "../../../store/modulesStore";
 import * as client from "../../client";
+import { useAccountContext } from "../../../account/AccountContext";
 
 export default function Module({ module }: { module: CourseModule }) {
   const updateModule = useModulesStore((state) => state.updateModule);
+  const { currentUser } = useAccountContext();
+  const canEdit = currentUser?.role !== "STUDENT";
   return (
     <li className="wd-module mb-5 list-none overflow-hidden border border-neutral-300">
       <div className="wd-title flex items-center justify-between bg-neutral-200 p-3 font-semibold">
@@ -29,7 +32,7 @@ export default function Module({ module }: { module: CourseModule }) {
             module.name
           )}
         </span>
-        <ModuleControlButtons moduleId={module._id} />
+        {canEdit && <ModuleControlButtons moduleId={module._id} />}
       </div>
       <ul className="wd-lessons m-0 list-none p-0">
         {module.lessons?.map((lesson) => (

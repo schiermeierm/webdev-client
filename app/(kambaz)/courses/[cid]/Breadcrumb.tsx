@@ -8,7 +8,9 @@ export default function Breadcrumb({
   course: { name: string } | undefined;
 }) {
   const pathname = usePathname() ?? "";
-  const section = pathname.split("/").pop() ?? "";
+  const parts = pathname.split("/");
+  // Inside a course section (e.g. /courses/:cid/quizzes/:qid/edit) name the section itself.
+  const section = parts[3] ?? parts.at(-1) ?? "";
   // With AI: people/table reads as People
   const label =
     section === "table"
