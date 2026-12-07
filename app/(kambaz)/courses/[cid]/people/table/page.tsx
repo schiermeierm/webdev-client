@@ -4,7 +4,7 @@ import "@/app/labs/lab2/tailwind/utilities.css";
 import { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { FaUserCircle } from "react-icons/fa";
-import { emptyUser, type User } from "../../../../account/AccountContext";
+import { emptyUser, useAccountContext, type User } from "../../../../account/AccountContext";
 import * as client from "../../../client";
 
 const field = "rounded border border-neutral-300 px-2 py-1 text-sm";
@@ -14,6 +14,9 @@ export default function PeopleTable() {
   const courseId = String(cid);
   const [enrolled, setEnrolled] = useState<User[]>([]);
   const [person, setPerson] = useState<User>(emptyUser);
+  const { currentUser } = useAccountContext();
+  // Students can see who is in the course but cannot add or remove people.
+  const canEdit = currentUser?.role !== "STUDENT";
 
   const loadPeople = useCallback(async () => {
     try {
@@ -47,6 +50,7 @@ export default function PeopleTable() {
 
   return (
     <div id="wd-people-table" className="overflow-x-auto">
+      {canEdit && (
       <div id="wd-add-person" className="mb-4 flex flex-wrap items-center gap-2">
         <input
           id="wd-person-first-name"
@@ -81,6 +85,7 @@ export default function PeopleTable() {
           + People
         </button>
       </div>
+      )}
       <table className="w-full border-collapse text-left text-sm">
         <thead>
           <tr className="border-b-2 border-neutral-300">
@@ -111,6 +116,7 @@ export default function PeopleTable() {
               <td className="wd-last-activity p-2">{user.lastActivity}</td>
               <td className="wd-total-activity p-2">{user.totalActivity}</td>
               <td className="p-2">
+                {canEdit && (
                 <button
                   type="button"
                   className="wd-unenroll-person rounded bg-red-600 px-2 py-0.5 text-xs text-white"
@@ -118,6 +124,7 @@ export default function PeopleTable() {
                 >
                   Remove
                 </button>
+                )}
               </td>
             </tr>
           ))}
