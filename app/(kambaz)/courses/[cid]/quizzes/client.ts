@@ -62,6 +62,18 @@ export const findMyAttempts = async (
   const { data } = await api.get(`${QUIZZES_API}/${quizId}/attempts/current`);
   return data;
 };
+export type QuizResult = {
+  user: { _id: string; username: string; firstName: string; lastName: string };
+  attemptsUsed: number;
+  score: number;
+  totalPoints: number;
+  submittedAt: string;
+};
+// Faculty only: each student's last attempt on a quiz.
+export const findResultsForQuiz = async (quizId: string): Promise<QuizResult[]> => {
+  const { data } = await api.get(`${QUIZZES_API}/${quizId}/results`);
+  return data;
+};
 export const findMyLatestAttemptsForCourse = async (
   courseId: string,
 ): Promise<LatestAttemptSummary[]> => {

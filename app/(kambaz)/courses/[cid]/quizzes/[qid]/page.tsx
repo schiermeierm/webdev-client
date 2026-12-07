@@ -71,7 +71,76 @@ function FacultySummary({ quiz }: { quiz: Quiz }) {
           </tbody>
         </table>
       </div>
+      <StudentResults quiz={quiz} />
     </>
+  );
+}
+
+function StudentResults({ quiz }: { quiz: Quiz }) {
+  const [results, setResults] = useState<client.QuizResult[] | null>(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    client
+      .findResultsForQuiz(quiz._id)
+      .then(setResults)
+      .catch((e) => setError(client.errorMessage(e, "Unable to load results")));
+  }, [quiz._id]);
+  const allowed = attemptsAllowed(quiz);
+  const average =
+    results && results.length
+      ? results.reduce((sum, r) => sum + (r.totalPoints ? r.score / r.totalPoints : 0), 0) / results.length
+      : null;
+  return (
+    <section aria-labelledby="wd-quiz-results-title" className="mt-8">
+      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="wd-quiz-results-title" className="m-0 text-xl font-semibold">
+          Student Results
+        </h2>
+        {average !== null && (
+          <span className="text-sm text-neutral-600">
+            {results!.length} student{results!.length === 1 ? "" : "s"} · average{" "}
+            {Math.round(average * 100)}%
+          </span>
+        )}
+      </div>
+      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+      {results === null && !error && <p className="text-sm text-neutral-600">Loading results…</p>}
+      {results?.length === 0 && (
+        <p className="text-sm text-neutral-600">No students have taken this quiz yet.</p>
+      )}
+      {results && results.length > 0 && (
+        <div className="overflow-x-auto">
+          <table id="wd-quiz-results" className="w-full min-w-[520px] border-collapse text-sm">
+            <thead>
+              <tr className="border-b border-neutral-300 text-left">
+                <th className="p-2 font-semibold">Student</th>
+                <th className="p-2 font-semibold">Username</th>
+                <th className="p-2 text-right font-semibold">Attempts</th>
+                <th className="p-2 text-right font-semibold">Last score</th>
+                <th className="p-2 font-semibold">Submitted</th>
+              </tr>
+            </thead>
+            <tbody>
+              {results.map((r) => (
+                <tr key={r.user._id} className="border-b border-neutral-200 odd:bg-neutral-50">
+                  <td className="p-2">
+                    {`${r.user.firstName} ${r.user.lastName}`.trim() || r.user.username}
+                  </td>
+                  <td className="p-2 text-neutral-600">{r.user.username}</td>
+                  <td className="p-2 text-right">
+                    {r.attemptsUsed} / {allowed}
+                  </td>
+                  <td className="p-2 text-right font-semibold">
+                    {r.score} / {r.totalPoints}
+                  </td>
+                  <td className="p-2">{formatDate(r.submittedAt)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
   );
 }
 
