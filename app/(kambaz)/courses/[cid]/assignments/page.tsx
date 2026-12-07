@@ -46,6 +46,7 @@ export default function Assignments() {
           />
         </div>
         <div className="flex gap-2">
+          {canEdit && (
           <button
             id="wd-add-assignment-group"
             type="button"
@@ -53,6 +54,7 @@ export default function Assignments() {
           >
             <FaPlus /> Group
           </button>
+          )}
           {canEdit && (
           <button
             id="wd-add-assignment"
@@ -79,14 +81,18 @@ export default function Assignments() {
             <span className="rounded-full border border-neutral-400 px-3 py-0.5 text-xs font-normal">
               40% of Total
             </span>
-            <button
-              type="button"
-              className="rounded border border-neutral-300 bg-white px-2 py-1 text-xs"
-              aria-label="Add assignment to group"
-            >
-              <FaPlus />
-            </button>
-            <IoEllipsisVertical className="text-lg" />
+            {canEdit && (
+              <>
+                <button
+                  type="button"
+                  className="rounded border border-neutral-300 bg-white px-2 py-1 text-xs"
+                  aria-label="Add assignment to group"
+                >
+                  <FaPlus />
+                </button>
+                <IoEllipsisVertical className="text-lg" />
+              </>
+            )}
           </span>
         </h3>
         <ul id="wd-assignment-list" className="m-0 list-none p-0">

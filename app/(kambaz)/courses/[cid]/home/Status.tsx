@@ -1,8 +1,11 @@
+"use client";
+
 import type { IconType } from "react-icons";
 import { FaCheckCircle, FaChartBar, FaBullhorn, FaBell, FaChartLine, FaRegLightbulb } from "react-icons/fa";
 import { MdDoNotDisturbAlt } from "react-icons/md";
 import { BiImport } from "react-icons/bi";
 import { LiaFileImportSolid, LiaCrosshairsSolid } from "react-icons/lia";
+import { useAccountContext } from "../../../account/AccountContext";
 
 const actions: { id: string; label: string; icon: IconType }[] = [
   { id: "wd-import-existing", label: "Import Existing Content", icon: BiImport },
@@ -17,6 +20,9 @@ const actions: { id: string; label: string; icon: IconType }[] = [
 ];
 
 export default function CourseStatus() {
+  const { currentUser } = useAccountContext();
+  // Course management tools are for faculty only.
+  if (currentUser?.role === "STUDENT") return null;
   return (
     <div id="wd-course-status">
       <h2 className="mb-3 text-xl font-semibold">Course Status</h2>

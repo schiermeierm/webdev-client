@@ -43,6 +43,37 @@ export default function Landing() {
           </Link>
         </div>
       </section>
+      <section aria-labelledby="wd-demo-title" className="mb-6">
+        <h2 id="wd-demo-title" className="mb-2 text-xl font-semibold">
+          Demo accounts
+        </h2>
+        <p className="mb-2 text-sm text-neutral-700">
+          Sign in with these to try both roles, or sign up and pick Student or Faculty. Both are in
+          course RS101.
+        </p>
+        <table id="wd-demo-accounts" className="w-full max-w-md border-collapse text-sm">
+          <thead>
+            <tr className="border-b border-neutral-300 text-left">
+              <th className="p-2 font-semibold">Role</th>
+              <th className="p-2 font-semibold">Username</th>
+              <th className="p-2 font-semibold">Password</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr className="border-b border-neutral-200">
+              <td className="p-2">Faculty</td>
+              <td className="p-2 font-mono">nick_fury</td>
+              <td className="p-2 font-mono">fury123</td>
+            </tr>
+            <tr className="border-b border-neutral-200">
+              <td className="p-2">Student</td>
+              <td className="p-2 font-mono">iron_man</td>
+              <td className="p-2 font-mono">stark123</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
       <footer
         id="wd-landing-footer"
         className="mt-10 border-t border-neutral-300 pt-4 text-sm text-neutral-700"

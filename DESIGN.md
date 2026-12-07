@@ -90,6 +90,15 @@ they cannot both use the same attempt.
 
 ## 6. User guide
 
+### Demo accounts
+
+| Role | Username | Password |
+|---|---|---|
+| Faculty | `nick_fury` | `fury123` |
+| Student | `iron_man` | `stark123` |
+
+Both are in course RS101. You can also sign up and pick a role.
+
 ### Getting started
 
 1. Open the site and choose **Sign up**. Pick **Student** or **Faculty**.
